@@ -136,7 +136,7 @@ jobs:
            #cp -Rf ./.github/tmp/* /builder
           cd openwrt
           ls -la   || true
-          
+           cp -Rf ../.github/tmp/* ./  || true
               rm -f dl/linux-*.tar.xz
               rm -f dl/linux-*.tar.gz
           sed -i '/helloworld/d'  ./feeds.conf.default
