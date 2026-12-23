@@ -211,13 +211,13 @@ rm -rf  ./feeds/packages/webui-aria2
 # mv ./package/add/up/tool/mwan3 ./feeds/packages/net/mwan3
 
 #修正nat回流 
-cat ./package/patch/sysctl.conf > ./files/etc/sysctl.conf
-cat ./package/patch/banner > ./files/etc/banner
-cat ./package/patch/profile > ./files/etc/profile
-cat ./package/patch/profiles > ./files/etc/profiles
+#cat ./package/add/patch/sysctl.conf > ./files/etc/sysctl.conf
+#cat ./package/add/patch/banner > ./files/etc/banner
+#cat ./package/add/patch/profile > ./files/etc/profile
+#cat ./package/add/patch/profiles > ./files/etc/profiles
 
 # fix 20261028 error
-cat ./patch/953-net-patch-linux-kernel-to-support-shortcut-fe.patch   > ./target/linux/generic/hack-6.18/953-net-patch-linux-kernel-to-support-shortcut-fe.patch
+# cat ./package/add/patch/953-net-patch-linux-kernel-to-support-shortcut-fe.patch   > ./target/linux/generic/hack-6.18/953-net-patch-linux-kernel-to-support-shortcut-fe.patch
 
 rm -rf ./feeds/luci/applications/luci-app-udpxy
 rm -rf ./feeds/luci/applications/luci-app-msd_lite
@@ -412,7 +412,7 @@ rm -rf ./package/add/up/upnpfw4
 # luci
 pushd feeds/luci
     curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/luci/0001-luci-mod-system-add-modal-overlay-dialog-to-reboot.patch | patch -p1  #reboot
-#     curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/luci/0002-luci-mod-status-firewall-disable-legacy-firewall-rul2410.patch | patch -p1   #nftable2410
+     curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/luci/0002-luci-mod-status-firewall-disable-legacy-firewall-rul2410.patch | patch -p1   #nftable2410
 popd
 
 # Luci diagnostics.js
@@ -632,9 +632,9 @@ echo "${date2}" >> ./files/etc/banner
 cp -r  ./package/add/patch/GithubvToken ./files/etc/ezgithub
 chmod 600 ./files/etc/ezgithub
 echo '---------------------------------' >> ./files/etc/banner
-# mv -f ./package/patch/z.zshrc ./files/root/.zshrc
+# mv -f ./package/add/patch/z.zshrc ./files/root/.zshrc
 curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/z.zshrc > ./files/root/.zshrc
-# [ -f ./files/etc/profiles ] || mv -f ./package/patch/profiles ./files/etc/profiles
+[ -f ./files/etc/profiles ] || mv -f ./package/add/profiles ./files/etc/profiles
 [ -f ./files/etc/profile ] || curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/profile > ./files/etc/profile
 [ -f ./files/etc/profiles ] || curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/profiles > ./files/etc/profiles
 
