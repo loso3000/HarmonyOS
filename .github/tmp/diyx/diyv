@@ -412,7 +412,9 @@ rm -rf ./package/add/up/upnpfw4
 # luci
 pushd feeds/luci
     curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/luci/0001-luci-mod-system-add-modal-overlay-dialog-to-reboot.patch | patch -p1  #reboot
-     curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/luci/0002-luci-mod-status-firewall-disable-legacy-firewall-rul2410.patch | patch -p1   #nftable2410
+     # curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/luci/0002-luci-mod-status-firewall-disable-legacy-firewall-rul2410.patch | patch -p1   #nftable2410
+     curl -fsSL  https://raw.githubusercontent.com/loso3000/oth/master/patch/luci/0005-luci-mod-status-firewall-disable-legacy-firewall-rul2512.patch | patch -p1   #nftable2512
+	 
 popd
 
 # Luci diagnostics.js
