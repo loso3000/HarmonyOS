@@ -206,9 +206,10 @@ rm -rf  ./feeds/packages/webui-aria2
 # rm -rf ./feeds/luci/applications/luci-app-smartdns
 # rm -rf  ./feeds/packages/net/smartdns
 # rm -rf ./package/add/luci-app-mwan3 ./package/add/mwan3
-# rm -rf ./feeds/luci/applications/luci-app-mwan3
-# rm -rf ./feeds/packages/net/mwan3 
-# mv ./package/add/up/tool/mwan3 ./feeds/packages/net/mwan3
+rm -rf ./feeds/luci/applications/luci-app-mwan3
+mv ./package/add/up/mwan3/luci-app-mwan3 ./feeds/luci/applications/luci-app-mwan3
+rm -rf ./feeds/packages/net/mwan3 
+mv ./package/add/up/mwan3/mwan3 ./feeds/packages/net/mwan3
 
 #修正nat回流 
 #cat ./package/add/patch/sysctl.conf > ./files/etc/sysctl.conf
