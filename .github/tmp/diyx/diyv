@@ -458,10 +458,9 @@ git clone https://github.com/xuanranran/openwrt-rtp2httpd package/rtp2httpd
 # git clone https://github.com/fcshark-org/openwrt-fchomo package/fchomo
 
 
-# Add luci-app-dockerman
-# rm -rf feeds/luci/applications/luci-app-dockerman
+# Add luci-app-
 # Docker
-rm -rf feeds/luci/applications/luci-app-dockerman
+# rm -rf feeds/luci/applications/luci-app-
 # git clone https://$gitea/sbwml/luci-app-dockerman -b nft feeds/luci/applications/luci-app-dockerman
 # rm -rf feeds/packages/utils/{docker,dockerd,containerd,runc}
 # git clone https://$gitea/sbwml/packages_utils_docker feeds/packages/utils/docker
@@ -768,7 +767,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     cp -fv "$found" "$kmoddirdrv"
 done < "$bakkmodfile"
 
-find bin/ -type f \( -name "*dockerman*" -o -name "*dockerd*" \) -exec cp -fv {} "$kmoddirdocker" \;
+find bin/ -type f \( -name "**" -o -name "*dockerd*" \) -exec cp -fv {} "$kmoddirdocker" \;
 
 EOF
 
@@ -781,7 +780,7 @@ nowkmoddir=/etc/kmod.d/$IPK
 [ -d $nowkmoddir ]  || exit
 is_docker() {
 
-     [ -s "/usr/lib/lua/luci/controller/dockerman.lua" ] && return 0  || return 1
+     [ -s "/usr/lib/lua/luci/controller/.lua" ] && return 0  || return 1
 }
 
 run_drv() {
@@ -802,10 +801,10 @@ else
 	opkg update
 	echo "正在安装Docker及相关服务...请耐心等待...大约需要1-5分钟 "
 	# opkg install $nowkmoddir/dockerd*.ipk --force-depends >/dev/null 2>&1
-	# opkg install $nowkmoddir/luci-app-dockerman*.ipk --force-depends  >/dev/null 2>&1
-	# opkg install $nowkmoddir/luci-i18n-dockerman*.ipk --force-depends  >/dev/null 2>&1
-	opkg install --force-depends luci-app-dockerman >/dev/null 2>&1
-    	opkg install --force-depends luci-i18n-dockerman-zh-cn	 >/dev/null 2>&1
+	# opkg install $nowkmoddir/luci-app-*.ipk --force-depends  >/dev/null 2>&1
+	# opkg install $nowkmoddir/luci-i18n-*.ipk --force-depends  >/dev/null 2>&1
+	opkg install --force-depends luci-app- >/dev/null 2>&1
+    	opkg install --force-depends luci-i18n--zh-cn	 >/dev/null 2>&1
     	opkg install --force-depends avahi-daemon >/dev/null 2>&1
 	if is_docker; then
 		echo "本地成功安装Docker及相关服务！"
@@ -813,8 +812,8 @@ else
    		echo "本地安装失败！"
    		echo "在线重新安装Docker及相关服务...请耐心等待...大约需要1-5分钟"
    		opkg install --force-depends dockerd >/dev/null 2>&1
-    		opkg install --force-depends luci-i18n-dockerman* >/dev/null 2>&1
-    		opkg install --force-depends luci-app-dockerman >/dev/null 2>&1
+    		opkg install --force-depends luci-i18n-* >/dev/null 2>&1
+    		opkg install --force-depends luci-app- >/dev/null 2>&1
     		opkg install --force-depends avahi-daemon >/dev/null 2>&1
     		if is_docker; then 
     		    echo "在线成功安装Docker及相关服务！" 
