@@ -1,4 +1,3 @@
-
 name: AOpenWrt-ipv6-mp-C
 
 on:
@@ -16,7 +15,7 @@ on:
         default: 'Vip_Custom'
         required: true
         type: choice
-        options: [ Free_Mini, Vip_dz, Vip_Custom, Vip_Super, Vip_Mini, Vip_Bypass, Vip_Plus ]
+        options: [ Vip_Custom, Vip_dz, Free_Plus, Vip_Super,Vip_Bypass,Vip_Mini, Vip_Plus ]
       cpu_s:
         description: 'CPU优选'
         required: true
@@ -44,15 +43,12 @@ env:
   FEEDS_CONF: feeds.conf.default
   DIY_P1_SH: diyx/diy
   APT: apt
-  UPLOAD_BIN_DIR: false
+  UPLOAD_BIN_DIR: true
   UPLOAD_FIRMWARE: true
-  UPLOAD_COWTRANSFER: false
-  UPLOAD_WETRANSFER: false
-  UPLOAD_RELEASE: true
+  UPLOAD_RELEASE: flase
   TZ: Asia/Shanghai
-
 jobs:
-  build:
+  Build:
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -65,7 +61,7 @@ jobs:
       DATE_S: ${{github.event.inputs.date_s}}
       TARGET_DEVICE: ${{github.event.inputs.target}}
       REPO_BRANCH: ${{github.event.inputs.branch}}
- 
+
     steps:
     - name: Set time zone
       run: |
@@ -73,7 +69,11 @@ jobs:
         git config --global user.name 'actions'
         git config --global user.email 'action@github.com'
         echo WORKDIR="/builder" >> "$GITHUB_ENV"
-
+        if [[ "${{env.TARGET_DEVICE}}" == nanopi-* ]]; then
+          echo ccache_target=nanopi >> "$GITHUB_ENV"
+        else
+          echo ccache_target=${{env.TARGET_DEVICE}} >> "$GITHUB_ENV"
+        fi
     - name: Show system info
       uses: sirpdboy/actions@show-system
 
@@ -116,10 +116,13 @@ jobs:
         else 
           git clone --depth 1 https://github.com/immortalwrt/immortalwrt -b $REPO_BRANCH openwrt
         fi
+        ls -la   || true
 
-        git clone ${{ secrets.IOURL }} lede
-        cp -Rf ./lede/* ./
-        cp -Rf ./.github/tmp/* ./  || true
+        # git clone ${{ secrets.IOURL }} lede
+         # cp -Rf ./lede/* ./
+        # cp -Rf ./lede/.github/tmp/add/* ./openwrt/package   || true
+        # cp -Rf ./.github/tmp/* ./openwrt  || true
+        # cp -Rf $GITHUB_WORKSPACE/.github/tmp/*  ./ 
         ln -sf /builder/openwrt $GITHUB_WORKSPACE/openwrt
 
     - name: Update feeds
@@ -127,9 +130,16 @@ jobs:
       
           ls -la   || true
           # mv -f ./.github/tmp/* ./
+           cp -Rf ./.github/tmp/* ./  || true
+           
+          ls -la   || true
            #cp -Rf ./.github/tmp/* /builder
           cd openwrt
-          # sed -i '/helloworld/d'  ./feeds.conf.default
+          ls -la   || true
+           cp -Rf ../.github/tmp/* ./  || true
+              rm -f dl/linux-*.tar.xz
+              rm -f dl/linux-*.tar.gz
+          sed -i '/helloworld/d'  ./feeds.conf.default
           # sed -i '/openwrt-23/d'  ./feeds.conf.default
           # sed -i '/openwrt-24/s/^#//'  ./feeds.conf.default
           ./scripts/feeds update -a
@@ -146,9 +156,13 @@ jobs:
     - name:  defconfig
       run: |
         cd openwrt
-        cat  $GITHUB_WORKSPACE/seed/${CONFIG_S}  >  .config
-        #  echo -e 'CONFIG_DEVEL=y\nCONFIG_CCACHE=y' >> .config #Cache.Speedup
-        # cat  $GITHUB_WORKSPACE/seed/comm  >>  .config
+         cat  $GITHUB_WORKSPACE/seed/${CONFIG_S}  >  .config
+         echo -e 'CONFIG_DEVEL=y\nCONFIG_CCACHE=y' >> .config #Cache.Speedup
+         case "${CONFIG_S}" in
+        "Vip"*)        
+          # cat  $GITHUB_WORKSPACE/seed/comm  >>  .config
+        ;;
+        esac
         make defconfig
         df -h
     - name:  Download packages
@@ -164,7 +178,7 @@ jobs:
       run: |
         cd openwrt
         df -hT
-        #make -j1 V=s
+        # make -j1 V=s
         echo -e "$(nproc) thread compile"
         make tools/compile -j$(nproc) || make tools/compile -j$(nproc)
         make toolchain/compile -j$(nproc) || make toolchain/compile -j$(nproc)
@@ -172,8 +186,8 @@ jobs:
         make diffconfig
         make package/compile -j$(nproc) IGNORE_ERRORS=1 || make package/compile -j$(nproc) IGNORE_ERRORS=1
         make package/index
-        bash  bakkmod.sh
-         cd $OPENWRTROOT/bin/packages/*
+         bash  bakkmod.sh
+           cd $OPENWRTROOT/bin/packages/*
          PLATFORM=$(basename `pwd`)
          echo "PLATFORM=$PLATFORM" >> $GITHUB_ENV
          echo "PLATFORM=$PLATFORM" >> $GITHUB_OUTPUT
@@ -190,50 +204,75 @@ jobs:
       id: compile
       if: steps.compileopenwrt.outputs.status  == 'success'
       run: |
-        shopt -s extglob
-        cd $OPENWRTROOT
-        ls
-        ls ./files/etc/opkg
-         sed -i "s/subtarget/$SUBTARGET/g" ./files/etc/opkg/distfeeds.conf.server
-         sed -i "s/target\//$TARGET\//g" ./files/etc/opkg/distfeeds.conf.server
-          sed -i "s/platform/$PLATFORM/g" ./files/etc/opkg/distfeeds.conf.server
-         cp ./files/etc/opkg/distfeeds.conf.server files/etc/opkg/distfeeds.conf.mirror
+        df -h
+         shopt -s extglob
+         cd $OPENWRTROOT
+         rm -rf ./dl
+         sed -i "s/subtarget/$SUBTARGET/g" files/etc/opkg/distfeeds.conf.server
+         sed -i "s/target\//$TARGET\//g" files/etc/opkg/distfeeds.conf.server
+         sed -i "s/platform/$PLATFORM/g" files/etc/opkg/distfeeds.conf.server
+         cp files/etc/opkg/distfeeds.conf.server files/etc/opkg/distfeeds.conf.mirror
         make package/install -j$(nproc) || make package/install -j1 V=s
         make target/install -j$(nproc) || make target/install -j1 V=s
-         make checksum
-         bash buildmd5.sh
+        make checksum
+        bash buildmd5.sh
+         . $GITHUB_WORKSPACE/ezopenwrt_version
+         if [[ $DATE_S == 'default' ]]; then
+              echo "DATA=`date +%Y%m%d_%H -d +"5"hour`" >> $GITHUB_ENV
+              # echo "DATA=`echo  $(date -d "$EZDATE" "+%F_%H") `" >>$GITHUB_ENV
+         else 
+          echo "DATA=$DATE_S" >> $GITHUB_ENV
+         fi
+         echo "TAG=$EZVER" >> $GITHUB_ENV
         echo "status=success" >> $GITHUB_OUTPUT
-
     - name: Organize files
       id: organize
       if: steps.compile.outputs.status  == 'success'
       run: |
         cd openwrt/bin/targets/*/*
-        ls
-        echo "======================="
-        df -hT
         mv -f packages ../../../packages/
         echo "FIRMWARE=$PWD" >> $GITHUB_ENV
 
+         mkdir -p /builder/assets
+         gzip -dc EzOpWrt*.gz > "/builder/assets/ezopwrt.img"
+    - name: Build ISO
+      uses: sirpdboy/openwrt-installer-iso@v2
+      with:
+        INPUT_IMG: "/builder/assets/ezopwrt.img"
+        OUTPUT_DIR: "${{ env.FIRMWARE }}"
+        OUTPUT_ISO_NAME: "${{ env.DATA }}-${{ env.TAG }}-${{env.TARGET_DEVICE}}-${{env.REPO_BRANCH}}-installer.iso"
+        
     - name: Upload firmware directory
       uses: actions/upload-artifact@main
+      if: env.UPLOAD_FIRMWARE == 'true' && steps.compile.outputs.status  == 'success'
       with:
-        name: EzOpWrt-Ipv6-${{env.CONFIG_S}}-${{env.TARGET_DEVICE}}-${{env.REPO_BRANCH}}-Firmware
+        name: ${{ env.DATA }}-${{ env.TAG }}-${{env.REPO_BRANCH}}-${{env.TARGET_DEVICE}}-Firmware
         path: ${{ env.FIRMWARE }}
 
     - name: Upload bin directory
       uses: actions/upload-artifact@main
+      if: env.UPLOAD_BIN_DIR == 'true' && steps.compile.outputs.status  == 'success'
       with:
-        name: EzOpWrt-Ipv6-${{ env.CONFIG_S }}-${{env.TARGET_DEVICE}}-${{env.REPO_BRANCH}}-ipk
+        name: ${{ env.DATA }}-${{ env.TAG }}-${{env.REPO_BRANCH}}-${{env.TARGET_DEVICE}}-ipk
         path: ./openwrt/bin/packages/
    
+ 
+    - name: Generate release tag
+      id: tag
+      if: env.UPLOAD_RELEASE == 'true' && steps.compile.outputs.status  == 'success'
+      run: |
+        echo -e "\n* The stable source code has been updated." >> release.txt
+        sed -i '1i ## Firmware Update Log' release.txt
+        touch release.txt
+        echo "status=success" >> $GITHUB_OUTPUT
+        
     - name: Upload firmware to release
-      uses: softprops/action-gh-release@v1
-      if: steps.tag.outputs.status == 'success' && !cancelled()
+      uses: softprops/action-gh-release@v2
+      if: steps.tag.outputs.status == 'success' && steps.compile.outputs.status  == 'success'
       env:
-        GITHUB_TOKEN: ${{ secrets.TOKEN}}
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN  }}
       with:
-        tag_name: ${{ steps.tag.outputs.release_tag }}
+        tag_name: ${{ env.TAG }}
         body_path: release.txt
         files: ${{ env.FIRMWARE }}/*
 
@@ -242,3 +281,12 @@ jobs:
       with:
           retain_days: 1
           keep_minimum_runs: 5
+
+    - name: Remove old Releases
+      uses: dev-drprasad/delete-older-releases@v0.3.4
+      with:
+          keep_latest: 5
+          keep_min_download_counts: 1 # Optional parameters
+          delete_tags: true
+      env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN  }}
