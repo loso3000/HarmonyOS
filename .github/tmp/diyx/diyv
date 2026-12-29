@@ -344,12 +344,8 @@ sed -i 's/524288/16777216/g' feeds/packages/net/nlbwmon/files/nlbwmon.config
 rm -rf feeds/packages/net/alist feeds/luci/applications/luci-app-alist
 git clone https://$github/sbwml/openwrt-alist package/new/alist
 
-# Add ddnsto & linkease
- git clone  https://$github/linkease/nas-packages-luci ./package/nas-packages-luci
- git clone  https://$github/linkease/nas-packages ./package/nas-packages
- git clone  https://$github/linkease/istore ./package/istore
-sed -i 's/1/0/g' ./package/nas-packages/network/services/linkease/files/linkease.config
-sed -i 's/luci-lib-ipkg/luci-base/g' package/istore/luci/luci-app-store/Makefile
+# store 
+ git clone  https://$github/sbwml/package_new_istore ./package/istore 
 
 rm -rf ./feeds/packages/utils/v2dat
 rm -rf ./feeds/packages/net/mosdns
