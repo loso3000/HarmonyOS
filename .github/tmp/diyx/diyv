@@ -453,10 +453,8 @@ git clone https://github.com/xuanranran/openwrt-rtp2httpd package/rtp2httpd
 #fchomo
 # git clone https://github.com/fcshark-org/openwrt-fchomo package/fchomo
 
-
-# Add luci-app-
 # Docker
-# rm -rf feeds/luci/applications/luci-app-
+# rm -rf feeds/luci/applications/luci-app-dockerman
 # git clone https://$gitea/sbwml/luci-app-dockerman -b nft feeds/luci/applications/luci-app-dockerman
 # rm -rf feeds/packages/utils/{docker,dockerd,containerd,runc}
 # git clone https://$gitea/sbwml/packages_utils_docker feeds/packages/utils/docker
