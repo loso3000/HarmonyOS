@@ -184,13 +184,12 @@ rm -rf ./feeds/luci/applications/luci-app-filetransfer
 rm -rf ./feeds/luci/applications/luci-app-fileassistant
 rm -rf ./feeds/luci/applications/luci-app-msd_lite
 rm -rf ./feeds/luci/applications/luci-app-wolplus
-rm -rf ./feeds/luci/applications/luci-app-wrtbwmon
-
 rm -rf ./feeds/luci/applications/luci-app-udpxy
 rm -rf ./feeds/luci/applications/luci-app-mosdns
 rm -rf ./feeds/luci/applications/luci-app-passwall
 rm -rf ./feeds/luci/applications/luci-app-passwall2
-rm -rf  ./feeds/packages/net/wrtbwmon
+# rm -rf  ./feeds/packages/net/wrtbwmon
+# rm -rf ./feeds/luci/applications/luci-app-wrtbwmon
 
 #istore
 rm -rf  ./feeds/jjm2473_apps/homebox
@@ -289,7 +288,6 @@ git clone https://github.com/sirpdboy/luci-app-watchdog ./package/watchdog
 
 
 # bandix 
-rm -rf ./package/add/up/bandix
 git clone https://github.com/timsaya/openwrt-bandix ./package/openwrt-bandix
 git clone https://github.com/timsaya/luci-app-bandix ./package/bandix
 sed -i 's/Bandix 流量监控/流量监控/g' ./package/bandix/luci-app-bandix/po/zh_Hans/bandix.po
