@@ -125,10 +125,7 @@ CONFIG_PACKAGE_luci-app-openclash=y
 # CONFIG_PACKAGE_luci-app-statistics=n
 # CONFIG_PACKAGE_luci-app-bandix=y
 
-# CONFIG_PACKAGE_luci-app-nft-qos=y
-# CONFIG_PACKAGE_luci-app-nft-timecontrol=y
 CONFIG_PACKAGE_luci-app-timecontrol=y
-# CONFIG_PACKAGE_luci-app-wechatpush=y
 CONFIG_PACKAGE_luci-app-watchdog=y
 
 # CONFIG_PACKAGE_luci-app-fakehttp=y
@@ -223,17 +220,6 @@ CONFIG_PACKAGE_kmod-vmxnet3=y       # VMware 虚拟网卡驱动（推荐）
 CONFIG_PACKAGE_kmod-drm=y
 CONFIG_PACKAGE_kmod-drm-kms-helper=y
 
-# ===== Intel 核显驱动 =====
-CONFIG_PACKAGE_kmod-drm-i915=y
-CONFIG_PACKAGE_i915-firmware=y
-CONFIG_PACKAGE_intel-microcode=y
-CONFIG_PACKAGE_intel-media-driver=y   # 推荐（支持最新编解码）
-CONFIG_PACKAGE_mesa-vulkan-intel=y      # Vulkan 支持
-
-# ===== AMD 显卡驱动 =====
-# CONFIG_PACKAGE_kmod-drm-amdgpu=y        # 确认有 AMD 显卡再启用
-# CONFIG_PACKAGE_amdgpu-firmware=y
-# CONFIG_PACKAGE_mesa-vulkan-radeon=y
 
 # ===== 通用图形库 =====
 CONFIG_PACKAGE_mesa=y
@@ -254,9 +240,9 @@ CONFIG_PACKAGE_amdgpu-firmware=y
 CONFIG_PACKAGE_amd64-microcode=y
 
 # === Intel 核显 ===
-# CONFIG_PACKAGE_kmod-drm-i915=y
-# CONFIG_PACKAGE_i915-firmware=y
-# CONFIG_PACKAGE_intel-microcode=y
+CONFIG_PACKAGE_kmod-drm-i915=y
+CONFIG_PACKAGE_i915-firmware=y
+CONFIG_PACKAGE_intel-microcode=y
 
 # === 视频加速 ===
 CONFIG_PACKAGE_intel-media-driver=y
